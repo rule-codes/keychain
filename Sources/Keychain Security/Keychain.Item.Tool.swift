@@ -43,7 +43,8 @@
         }
 
         private func run(_ arguments: [String]) throws(Keychain.Error) -> String? {
-            let process = Process(), output = Pipe()
+            let process = Process()
+            let output = Pipe()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/security")
             process.arguments = arguments
             process.standardOutput = output
