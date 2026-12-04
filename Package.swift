@@ -11,7 +11,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Keychain Security", targets: ["Keychain Security"]),
+        .library(name: "Keychain Security", targets: ["Keychain Security"])
     ],
     targets: [
         .target(name: "Keychain Security"),
