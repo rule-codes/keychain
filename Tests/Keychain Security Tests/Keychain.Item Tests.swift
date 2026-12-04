@@ -15,10 +15,5 @@
             let query = Keychain.Item(service: "invented", account: "someone").query
             #expect(query[kSecAttrAccount as String] as? String == "someone")
         }
-
-        @Test func `an error carries Security's status`() {
-            #expect(Keychain.Error.unreadable(-1).status == -1)
-            #expect(Keychain.Error.unwritable(-2).status == -2)
-        }
     }
 #endif

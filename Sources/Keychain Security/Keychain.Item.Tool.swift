@@ -1,5 +1,6 @@
 #if os(macOS)
     import Foundation
+    public import Keychain
 
     extension Keychain.Item {
         /// An item read through `/usr/bin/security`, for one that tool created by hand and so already trusts: no process

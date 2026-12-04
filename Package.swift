@@ -11,10 +11,13 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Keychain Security", targets: ["Keychain Security"])
+        .library(name: "Keychain", targets: ["Keychain"]),
+        .library(name: "Keychain Security", targets: ["Keychain Security"]),
     ],
     targets: [
-        .target(name: "Keychain Security"),
+        .target(name: "Keychain"),
+        .target(name: "Keychain Security", dependencies: [.target(name: "Keychain")]),
+        .testTarget(name: "Keychain Tests", dependencies: [.target(name: "Keychain")]),
         .testTarget(name: "Keychain Security Tests", dependencies: [.target(name: "Keychain Security")]),
     ],
     swiftLanguageModes: [.v6]
