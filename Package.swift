@@ -13,10 +13,24 @@ let package = Package(
     products: [
         .library(name: "Keychain", targets: ["Keychain"]),
         .library(name: "Keychain Security", targets: ["Keychain Security"]),
+        .library(name: "Keychain Process", targets: ["Keychain Process"]),
+    ],
+    traits: [
+        .trait(name: "Process")
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/process", branch: "main")
     ],
     targets: [
         .target(name: "Keychain"),
         .target(name: "Keychain Security", dependencies: [.target(name: "Keychain")]),
+        .target(
+            name: "Keychain Process",
+            dependencies: [
+                .target(name: "Keychain"),
+                .product(name: "Process", package: "process", condition: .when(platforms: [.macOS])),
+            ]
+        ),
         .testTarget(name: "Keychain Tests", dependencies: [.target(name: "Keychain")]),
         .testTarget(name: "Keychain Security Tests", dependencies: [.target(name: "Keychain Security")]),
     ],
