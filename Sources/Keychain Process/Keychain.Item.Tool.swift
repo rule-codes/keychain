@@ -4,9 +4,6 @@
         import Process
 
         extension Keychain.Item {
-            /// An item read through `/usr/bin/security`, for one that tool created by hand and so already trusts: no process
-            /// reading it this way is asked for access, however often it's rebuilt. Values come back through a pipe and are
-            /// never logged, printed or stored here.
             public struct Tool: Hashable, Sendable {
                 public let item: Keychain.Item
             }
@@ -19,15 +16,12 @@
                 ["find-generic-password", "-s", item.service] + (item.account.map { ["-a", $0] } ?? [])
             }
 
-            /// The kept value; nil when none is kept. A value that isn't one line of printable text comes back as hex,
-            /// as `security` prints it.
             public func read() throws(Keychain.Error) -> Swift.String? {
                 guard let output = try run(arguments + ["-w"]) else { return nil }
                 let value = output.drop(while: \.isNewline).reversed().drop(while: \.isNewline).reversed()
                 return value.isEmpty ? nil : Swift.String(value)
             }
 
-            /// The item's Account attribute.
             public func account() throws(Keychain.Error) -> Swift.String? {
                 guard let attributes = try run(arguments) else { return nil }
                 for line in attributes.split(separator: "\n") where line.contains("\"acct\"<blob>=") {
@@ -39,7 +33,6 @@
                 return nil
             }
 
-            /// The bytes that pairs of hex digits spell, as UTF-8, up to the first pair that isn't one.
             private static func decode(hex: Substring) -> Swift.String {
                 var bytes: [UInt8] = []
                 bytes.reserveCapacity(hex.count / 2)

@@ -4,7 +4,6 @@
     import Security
 
     extension Keychain.Item {
-        /// The attributes that find this item: its class, its service and, when it has one, its account.
         package var query: CFMutableDictionary {
             let query = Self.dictionary()
             Self.set(query, kSecClass, kSecClassGenericPassword)
@@ -13,7 +12,6 @@
             return query
         }
 
-        /// The kept value; nil when none is kept.
         public func read() throws(Keychain.Error) -> String? {
             let search = query
             Self.set(search, kSecReturnData, kCFBooleanTrue)
@@ -26,7 +24,6 @@
             return value
         }
 
-        /// Updates the item in place, adding it when it is not there, so a failed write never loses the kept value.
         public func write(_ value: String) throws(Keychain.Error) {
             let data = Self.data(value)
             let update = Self.dictionary()
@@ -40,7 +37,6 @@
             guard status == errSecSuccess else { throw .unwritable(status) }
         }
 
-        /// Forgets the kept value; nothing kept is not a failure.
         public func remove() throws(Keychain.Error) {
             let status = SecItemDelete(query)
             guard status == errSecSuccess || status == errSecItemNotFound else { throw .unwritable(status) }
@@ -68,7 +64,6 @@
             return unsafe CFDataCreate(nil, bytes, bytes.count)
         }
 
-        /// The data as text; nil when it isn't UTF-8.
         private static func text(_ data: CFData) -> String? {
             unsafe String(validating: UnsafeBufferPointer(start: CFDataGetBytePtr(data), count: CFDataGetLength(data)), as: UTF8.self)
         }

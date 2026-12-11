@@ -4,7 +4,6 @@
     import Security
     import Testing
 
-    /// These never reach the keychain: a test touches no real item.
     @Suite struct `Keychain.Item Tests` {
         @Test func `an item without an account searches by service alone`() {
             let query = Keychain.Item(service: "invented").query as NSMutableDictionary
