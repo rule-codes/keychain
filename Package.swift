@@ -28,7 +28,7 @@ let package = Package(
             name: "Keychain Process",
             dependencies: [
                 .target(name: "Keychain"),
-                .product(name: "Process", package: "process", condition: .when(platforms: [.macOS])),
+                .product(name: "Process", package: "process", condition: .when(platforms: [.macOS], traits: ["Process"])),
             ]
         ),
         .testTarget(name: "Keychain Tests", dependencies: [.target(name: "Keychain")]),
