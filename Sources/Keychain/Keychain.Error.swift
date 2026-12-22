@@ -1,5 +1,5 @@
 extension Keychain {
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Hashable {
         case unreadable(Int32)
         case unwritable(Int32)
     }
