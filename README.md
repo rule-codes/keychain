@@ -11,7 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/keychain", branch: "main")`
 - `.product(name: "Keychain", package: "keychain")`
 - `.product(name: "Keychain Security", package: "keychain")`
-- `.product(name: "Keychain Process", package: "keychain")`
+- `.product(name: "Keychain Process", package: "keychain")`, which needs `traits: ["Process"]` on the `.package` line
 
 ## Products
 
