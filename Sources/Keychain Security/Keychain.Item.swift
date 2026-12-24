@@ -25,7 +25,7 @@
         public func exists() throws(Keychain.Error) -> Bool {
             let search = query
             Keychain.set(search, kSecMatchLimit, kSecMatchLimitOne)
-            let status = unsafe SecItemCopyMatching(search, nil)
+            let status = SecItemCopyMatching(search, nil)
             if status == errSecItemNotFound { return false }
             guard status == errSecSuccess else { throw .unreadable(status) }
             return true
@@ -48,7 +48,7 @@
 
         public func write(_ bytes: [UInt8]) throws(Keychain.Error) {
             var status = SecItemUpdate(query, change(bytes))
-            if status == errSecItemNotFound { status = unsafe SecItemAdd(addition(bytes), nil) }
+            if status == errSecItemNotFound { status = SecItemAdd(addition(bytes), nil) }
             guard status == errSecSuccess else { throw .unwritable(status) }
         }
 
