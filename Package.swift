@@ -13,6 +13,7 @@ let package = Package(
     products: [
         .library(name: "Keychain", targets: ["Keychain"]),
         .library(name: "Keychain Security", targets: ["Keychain Security"]),
+        .library(name: "Keychain Local Authentication", targets: ["Keychain Local Authentication"]),
         .library(name: "Keychain Process", targets: ["Keychain Process"]),
     ],
     traits: [
@@ -24,6 +25,7 @@ let package = Package(
     targets: [
         .target(name: "Keychain"),
         .target(name: "Keychain Security", dependencies: [.target(name: "Keychain")]),
+        .target(name: "Keychain Local Authentication", dependencies: [.target(name: "Keychain Security")]),
         .target(
             name: "Keychain Process",
             dependencies: [
@@ -33,6 +35,7 @@ let package = Package(
         ),
         .testTarget(name: "Keychain Tests", dependencies: [.target(name: "Keychain")]),
         .testTarget(name: "Keychain Security Tests", dependencies: [.target(name: "Keychain Security")]),
+        .testTarget(name: "Keychain Local Authentication Tests", dependencies: [.target(name: "Keychain Local Authentication")]),
     ],
     swiftLanguageModes: [.v6]
 )

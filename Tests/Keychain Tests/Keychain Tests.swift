@@ -29,4 +29,26 @@ import Testing
         #expect(Keychain.Error.unwritable(-34018).status == -34018)
         #expect(Keychain.Error.unreadable(-1).reason == nil)
     }
+
+    @Test func `an error tells a failed request from a cancelled one`() {
+        #expect(Keychain.Error.unreadable(-25293).reason == .failed)
+        #expect(Keychain.Error.unwritable(-25293).reason == .failed)
+        #expect(Keychain.Error.unreadable(-128).reason != .failed)
+    }
+
+    @Test(arguments: [
+        (-5, Keychain.Access.Unavailable.passcode),
+        (-6, .biometry),
+        (-7, .enrollment),
+        (-8, .lockout),
+        (-1004, .other(-1004)),
+    ])
+    func `a device that cannot meet a requirement says what it lacks`(code: Int, unavailable: Keychain.Access.Unavailable) {
+        #expect(Keychain.Access.Unavailable(code: code) == unavailable)
+    }
+
+    @Test func `an access is bound to this unlocked device unless told otherwise`() {
+        #expect(Keychain.Access(.presence).accessibility == .unlockedThisDevice)
+        #expect(Keychain.Access(.passcode, accessibility: .passcodeThisDevice).accessibility == .passcodeThisDevice)
+    }
 }
