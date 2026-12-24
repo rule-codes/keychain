@@ -5,35 +5,50 @@
 
     extension Keychain.Item {
         package var query: CFMutableDictionary {
-            let query = Self.dictionary()
-            Self.set(query, kSecClass, kSecClassGenericPassword)
-            Self.set(query, kSecAttrService, Self.string(service))
-            if let account { Self.set(query, kSecAttrAccount, Self.string(account)) }
+            let query = Keychain.Service(name: service, scope: scope).query
+            if let account { Keychain.set(query, kSecAttrAccount, Keychain.string(account)) }
             return query
         }
 
-        public func read() throws(Keychain.Error) -> String? {
+        package func change(_ bytes: [UInt8]) -> CFMutableDictionary {
+            let change = Keychain.dictionary()
+            Self.set(change, bytes, accessibility)
+            return change
+        }
+
+        package func addition(_ bytes: [UInt8]) -> CFMutableDictionary {
+            let addition = query
+            Self.set(addition, bytes, accessibility)
+            return addition
+        }
+
+        public func exists() throws(Keychain.Error) -> Bool {
             let search = query
-            Self.set(search, kSecReturnData, kCFBooleanTrue)
-            Self.set(search, kSecMatchLimit, kSecMatchLimitOne)
-            var item: CFTypeRef?
-            let status = unsafe SecItemCopyMatching(search, &item)
-            if status == errSecItemNotFound { return nil }
-            guard status == errSecSuccess, let item, CFGetTypeID(item) == CFDataGetTypeID() else { throw .unreadable(status) }
-            guard let value = Self.text(unsafe unsafeDowncast(item, to: CFData.self)) else { throw .unreadable(errSecDecode) }
+            Keychain.set(search, kSecMatchLimit, kSecMatchLimitOne)
+            let status = SecItemCopyMatching(search, nil)
+            if status == errSecItemNotFound { return false }
+            guard status == errSecSuccess else { throw .unreadable(status) }
+            return true
+        }
+
+        public func read() throws(Keychain.Error) -> String? {
+            guard let data = try data() else { return nil }
+            guard let value = Keychain.text(data) else { throw .unreadable(errSecDecode) }
             return value
         }
 
+        public func bytes() throws(Keychain.Error) -> [UInt8]? {
+            guard let data = try data() else { return nil }
+            return unsafe Array(UnsafeBufferPointer(start: CFDataGetBytePtr(data), count: CFDataGetLength(data)))
+        }
+
         public func write(_ value: String) throws(Keychain.Error) {
-            let data = Self.data(value)
-            let update = Self.dictionary()
-            Self.set(update, kSecValueData, data)
-            var status = SecItemUpdate(query, update)
-            if status == errSecItemNotFound {
-                let added = query
-                Self.set(added, kSecValueData, data)
-                status = SecItemAdd(added, nil)
-            }
+            try write(Array(value.utf8))
+        }
+
+        public func write(_ bytes: [UInt8]) throws(Keychain.Error) {
+            var status = SecItemUpdate(query, change(bytes))
+            if status == errSecItemNotFound { status = SecItemAdd(addition(bytes), nil) }
             guard status == errSecSuccess else { throw .unwritable(status) }
         }
 
@@ -44,28 +59,20 @@
     }
 
     extension Keychain.Item {
-        private static func dictionary() -> CFMutableDictionary {
-            var keys = kCFTypeDictionaryKeyCallBacks
-            var values = kCFTypeDictionaryValueCallBacks
-            return unsafe CFDictionaryCreateMutable(nil, 0, &keys, &values)
+        private func data() throws(Keychain.Error) -> CFData? {
+            let search = query
+            Keychain.set(search, kSecReturnData, kCFBooleanTrue)
+            Keychain.set(search, kSecMatchLimit, kSecMatchLimitOne)
+            var item: CFTypeRef?
+            let status = unsafe SecItemCopyMatching(search, &item)
+            if status == errSecItemNotFound { return nil }
+            guard status == errSecSuccess, let item, CFGetTypeID(item) == CFDataGetTypeID() else { throw .unreadable(status) }
+            return unsafe unsafeDowncast(item, to: CFData.self)
         }
 
-        private static func set(_ dictionary: CFMutableDictionary, _ key: CFString, _ value: some AnyObject) {
-            unsafe CFDictionarySetValue(dictionary, Unmanaged.passUnretained(key).toOpaque(), Unmanaged.passUnretained(value).toOpaque())
-        }
-
-        private static func string(_ value: String) -> CFString {
-            let bytes = Array(value.utf8)
-            return unsafe CFStringCreateWithBytes(nil, bytes, bytes.count, CFStringBuiltInEncodings.UTF8.rawValue, false)
-        }
-
-        private static func data(_ value: String) -> CFData {
-            let bytes = Array(value.utf8)
-            return unsafe CFDataCreate(nil, bytes, bytes.count)
-        }
-
-        private static func text(_ data: CFData) -> String? {
-            unsafe String(validating: UnsafeBufferPointer(start: CFDataGetBytePtr(data), count: CFDataGetLength(data)), as: UTF8.self)
+        private static func set(_ dictionary: CFMutableDictionary, _ bytes: [UInt8], _ accessibility: Keychain.Accessibility?) {
+            Keychain.set(dictionary, kSecValueData, unsafe CFDataCreate(nil, bytes, bytes.count))
+            if let accessibility { Keychain.set(dictionary, kSecAttrAccessible, accessibility.attribute) }
         }
     }
 #endif
