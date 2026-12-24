@@ -26,6 +26,15 @@
             #expect(query[kSecAttrAccessible as String] == nil)
         }
 
+        @Test func `a scope of one accessibility searches for that and adds with it`() {
+            let scope = Keychain.Scope.protected(accessibility: .firstUnlock)
+            let item = Keychain.Item(service: "invented", account: "someone", scope: scope)
+            let expected = kSecAttrAccessibleAfterFirstUnlock as String
+            #expect((item.query as NSMutableDictionary)[kSecAttrAccessible as String] as? String == expected)
+            #expect((item.addition([1]) as NSMutableDictionary)[kSecAttrAccessible as String] as? String == expected)
+            #expect((item.change([1]) as NSMutableDictionary)[kSecAttrAccessible as String] == nil)
+        }
+
         @Test func `a standard query names no scope`() {
             let query = Keychain.Item(service: "invented").query as NSMutableDictionary
             #expect(query[kSecUseDataProtectionKeychain as String] == nil)

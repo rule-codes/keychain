@@ -4,14 +4,12 @@
 
     extension Keychain {
         public struct Authentication: ~Copyable {
-            private let reason: String
             private let context: LAContext
-            private let expiry: ContinuousClock.Instant
+            private let expiry: ContinuousClock.Instant?
 
-            public init(reason: String, for lifetime: Duration) {
-                self.reason = reason
+            public init(reason: String, for lifetime: Duration? = nil) {
                 self.context = Self.context(reason)
-                self.expiry = .now + lifetime
+                self.expiry = lifetime.map { .now + $0 }
             }
 
             deinit {
@@ -21,8 +19,14 @@
     }
 
     extension Keychain.Authentication {
+        public var reason: String {
+            get { context.localizedReason }
+            set { context.localizedReason = newValue }
+        }
+
         package var current: LAContext {
-            ContinuousClock.now < expiry ? context : Self.context(reason)
+            guard let expiry, ContinuousClock.now >= expiry else { return context }
+            return Self.context(reason)
         }
 
         public consuming func end() {}

@@ -12,6 +12,17 @@
             #expect(query[kSecAttrAccount as String] == nil)
         }
 
+        @Test func `a list asks for attributes and for the authentication it was given`() {
+            let context = NSObject()
+            let service = Keychain.Service(name: "invented")
+            let plain = service.search(context: nil) as NSMutableDictionary
+            let authenticated = service.search(context: context) as NSMutableDictionary
+            #expect(plain[kSecUseAuthenticationContext as String] == nil)
+            #expect(authenticated[kSecUseAuthenticationContext as String] as? NSObject === context)
+            #expect(authenticated[kSecReturnAttributes as String] as? Bool == true)
+            #expect(authenticated[kSecReturnData as String] == nil)
+        }
+
         #if os(macOS)
             @Test func `a service lists and removes its own accounts only`() throws {
                 let service = Keychain.Service(name: "codes.rule.keychain.tests.accounts")

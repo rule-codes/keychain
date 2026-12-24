@@ -8,20 +8,30 @@
             let query = Keychain.dictionary()
             Keychain.set(query, kSecClass, kSecClassGenericPassword)
             Keychain.set(query, kSecAttrService, Keychain.string(name))
-            if case .protected(let group, let synchronized) = scope {
+            if case .protected(let group, let synchronized, let accessibility) = scope {
                 Keychain.set(query, kSecUseDataProtectionKeychain, kCFBooleanTrue)
                 if let group { Keychain.set(query, kSecAttrAccessGroup, Keychain.string(group)) }
                 if synchronized { Keychain.set(query, kSecAttrSynchronizable, kCFBooleanTrue) }
+                if let accessibility { Keychain.set(query, kSecAttrAccessible, accessibility.attribute) }
             }
             return query
         }
 
-        public func accounts() throws(Keychain.Error) -> [String] {
+        package func search(context: AnyObject?) -> CFMutableDictionary {
             let search = query
             Keychain.set(search, kSecReturnAttributes, kCFBooleanTrue)
             Keychain.set(search, kSecMatchLimit, kSecMatchLimitAll)
+            if let context { Keychain.set(search, kSecUseAuthenticationContext, context) }
+            return search
+        }
+
+        public func accounts() throws(Keychain.Error) -> [String] {
+            try accounts(context: nil)
+        }
+
+        package func accounts(context: AnyObject?) throws(Keychain.Error) -> [String] {
             var found: CFTypeRef?
-            let status = unsafe SecItemCopyMatching(search, &found)
+            let status = unsafe SecItemCopyMatching(search(context: context), &found)
             if status == errSecItemNotFound { return [] }
             guard status == errSecSuccess, let found, CFGetTypeID(found) == CFArrayGetTypeID() else { throw .unreadable(status) }
             let items = unsafe unsafeDowncast(found, to: CFArray.self)

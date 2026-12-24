@@ -20,6 +20,15 @@
             #expect(second.localizedReason == "to open the invented box")
         }
 
+        @Test func `an authentication without a lifetime lasts and tells each read its own reason`() {
+            var authentication = Keychain.Authentication(reason: "to open the invented box")
+            let first = authentication.current
+            authentication.reason = "to close the invented box"
+            let second = authentication.current
+            #expect(first === second)
+            #expect(second.localizedReason == "to close the invented box")
+        }
+
         @Test func `biometry with a passcode needs both to be available`() {
             #expect(Keychain.Access.Requirement.both(.current).policies.count == 2)
             #expect(Keychain.Access.Requirement.biometry(.enrolled).policies == [.deviceOwnerAuthenticationWithBiometrics])
