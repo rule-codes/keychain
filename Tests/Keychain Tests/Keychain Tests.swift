@@ -66,11 +66,16 @@ import Testing
     }
 
     @Test func `one factor and an application password combine two ways`() {
-        let any = Keychain.Access.Requirement([.presence], combined: .any, applicationPassword: true)
-        let all = Keychain.Access.Requirement([.presence], combined: .all, applicationPassword: true)
+        let any = Keychain.Access.Requirement([.passcode], combined: .any, applicationPassword: true)
+        let all = Keychain.Access.Requirement([.passcode], combined: .all, applicationPassword: true)
         #expect(any != all)
         #expect(all.combination == .all)
         #expect(Keychain.Access.Requirement([], combined: .all, applicationPassword: true).combination == .any)
+    }
+
+    @Test func `presence has no and form with an application password`() {
+        let all = Keychain.Access.Requirement([.presence], combined: .all, applicationPassword: true)
+        #expect(all == Keychain.Access.Requirement([.presence], applicationPassword: true))
     }
 
     @Test func `an existing item's accessibility is replaced or kept`() {

@@ -18,7 +18,15 @@
             (Keychain.Access.Requirement([.presence], applicationPassword: true), [.userPresence, .applicationPassword]),
             (
                 Keychain.Access.Requirement([.presence], combined: .all, applicationPassword: true),
-                [.userPresence, .and, .applicationPassword]
+                [.userPresence, .applicationPassword]
+            ),
+            (
+                Keychain.Access.Requirement([.passcode], combined: .all, applicationPassword: true),
+                [.devicePasscode, .and, .applicationPassword]
+            ),
+            (
+                Keychain.Access.Requirement([.biometry(.enrolled)], combined: .all, applicationPassword: true),
+                [.biometryAny, .and, .applicationPassword]
             ),
             (
                 Keychain.Access.Requirement([.biometry(.current)], combined: .all, applicationPassword: true),
@@ -44,6 +52,9 @@
                 #expect(Keychain.Access.Requirement.companion.flags == .companion)
                 #expect(Keychain.Access.Requirement.any([.companion, .passcode]).flags == [.companion, .or, .devicePasscode])
                 _ = try Keychain.Access(.companion).control()
+                let joined = Keychain.Access.Requirement([.companion], combined: .all, applicationPassword: true)
+                #expect(joined.flags == [.companion, .and, .applicationPassword])
+                _ = try Keychain.Access(joined).control()
                 _ = try Keychain.Access(.any([.companion, .biometry(.current), .passcode])).control()
             }
         #endif

@@ -127,14 +127,14 @@
                 #expect(try item.read() == "value")
             }
 
-            @Test func `Security gives an item of the login keychain no access control`() throws {
+            @Test func `Security takes an item with access control out of the login keychain`() throws {
                 let item = Keychain.Item(service: "codes.rule.keychain.tests.control", account: "someone")
                 try item.remove()
                 defer { _ = try? item.remove() }
                 let addition = item.addition(Array("value".utf8)) as NSMutableDictionary
                 addition[kSecAttrAccessControl as String] = try Keychain.Access(.presence).control()
-                #expect(SecItemAdd(addition, nil) == errSecSuccess)
-                #expect(try item.read() == "value")
+                #expect(SecItemAdd(addition, nil) == errSecMissingEntitlement)
+                #expect(try !item.exists())
             }
 
             @Test func `an empty value comes back empty`() throws {
