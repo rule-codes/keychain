@@ -3,21 +3,14 @@
     package import Security
 
     extension Keychain.Access.Requirement {
-        package var flags: SecAccessControlCreateFlags {
-            switch self {
-            case .presence: .userPresence
-            case .passcode: .devicePasscode
-            case .biometry(let biometry): Self.flag(biometry)
-            case .either(let biometry): [Self.flag(biometry), .or, .devicePasscode]
-            case .both(let biometry): [Self.flag(biometry), .and, .devicePasscode]
+        package var flags: SecAccessControlCreateFlags? {
+            var flags: SecAccessControlCreateFlags = applicationPassword ? .applicationPassword : []
+            for factor in factors {
+                guard let flag = factor.flag else { return nil }
+                flags.insert(flag)
             }
-        }
-
-        private static func flag(_ biometry: Keychain.Access.Biometry) -> SecAccessControlCreateFlags {
-            switch biometry {
-            case .enrolled: .biometryAny
-            case .current: .biometryCurrentSet
-            }
+            if factors.count > 1 { flags.insert(combination == .any ? .or : .and) }
+            return flags
         }
     }
 #endif

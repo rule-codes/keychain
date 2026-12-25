@@ -1,19 +1,27 @@
 #if os(macOS) || os(iOS) || os(visionOS)
     public import Keychain
-    package import LocalAuthentication
+    public import LocalAuthentication
 
     extension Keychain {
         public struct Authentication: ~Copyable {
             private let context: LAContext
             private let expiry: ContinuousClock.Instant?
+            private let isOwned: Bool
 
             public init(reason: String, for lifetime: Duration? = nil) {
                 self.context = Self.context(reason)
                 self.expiry = lifetime.map { .now + $0 }
+                self.isOwned = true
+            }
+
+            public init(context: LAContext) {
+                self.context = context
+                self.expiry = nil
+                self.isOwned = false
             }
 
             deinit {
-                context.invalidate()
+                if isOwned { context.invalidate() }
             }
         }
     }

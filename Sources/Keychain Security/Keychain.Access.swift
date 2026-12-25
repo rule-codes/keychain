@@ -4,7 +4,7 @@
 
     extension Keychain.Access {
         package func control() throws(Keychain.Error) -> SecAccessControl {
-            guard let control = SecAccessControlCreateWithFlags(nil, accessibility.attribute, requirement.flags, nil) else {
+            guard let flags = requirement.flags, let control = SecAccessControlCreateWithFlags(nil, accessibility.attribute, flags, nil) else {
                 throw .unwritable(errSecParam)
             }
             return control

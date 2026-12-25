@@ -30,9 +30,40 @@
         }
 
         @Test func `biometry with a passcode needs both to be available`() {
-            #expect(Keychain.Access.Requirement.both(.current).policies.count == 2)
+            #expect(Keychain.Access.Requirement.all([.biometry(.current), .passcode]).policies.count == 2)
             #expect(Keychain.Access.Requirement.biometry(.enrolled).policies == [.deviceOwnerAuthenticationWithBiometrics])
-            #expect(Keychain.Access.Requirement.either(.current).policies == [.deviceOwnerAuthentication])
+            #expect(
+                Keychain.Access.Requirement.any([.biometry(.current), .passcode]).policies
+                    == [.deviceOwnerAuthentication, .deviceOwnerAuthenticationWithBiometrics]
+            )
+        }
+
+        @Test func `a companion has its own policy`() {
+            #if os(macOS) || os(iOS)
+                #expect(Keychain.Access.Requirement.companion.policies == [.deviceOwnerAuthenticationWithCompanion])
+            #else
+                #expect(Keychain.Access.Requirement.companion.policies == [nil])
+            #endif
+        }
+
+        @Test func `a caller's own context is the one reads use and is never invalidated`() {
+            let context = Recording()
+            context.localizedReason = "to open the invented box"
+            do {
+                let authentication = Keychain.Authentication(context: context)
+                #expect(authentication.current === context)
+                #expect(authentication.reason == "to open the invented box")
+            }
+            #expect(!context.isInvalidated)
+        }
+    }
+
+    private final class Recording: LAContext {
+        var isInvalidated = false
+
+        override func invalidate() {
+            isInvalidated = true
+            super.invalidate()
         }
     }
 #endif

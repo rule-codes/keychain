@@ -4,6 +4,7 @@ extension Keychain.Access {
         case biometry
         case enrollment
         case lockout
+        case companion
         case other(Int)
 
         package init(code: Int) {
@@ -13,6 +14,7 @@ extension Keychain.Access {
                 case -6: .biometry
                 case -7: .enrollment
                 case -8: .lockout
+                case -11: .companion
                 default: .other(code)
                 }
         }

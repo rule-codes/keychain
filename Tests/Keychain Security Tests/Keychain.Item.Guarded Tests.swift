@@ -10,10 +10,13 @@
             (.passcode, .devicePasscode),
             (.biometry(.enrolled), .biometryAny),
             (.biometry(.current), .biometryCurrentSet),
-            (.either(.enrolled), [.biometryAny, .or, .devicePasscode]),
-            (.either(.current), [.biometryCurrentSet, .or, .devicePasscode]),
-            (.both(.enrolled), [.biometryAny, .and, .devicePasscode]),
-            (.both(.current), [.biometryCurrentSet, .and, .devicePasscode]),
+            (.any([.biometry(.enrolled), .passcode]), [.biometryAny, .or, .devicePasscode]),
+            (.any([.biometry(.current), .passcode]), [.biometryCurrentSet, .or, .devicePasscode]),
+            (.all([.biometry(.enrolled), .passcode]), [.biometryAny, .and, .devicePasscode]),
+            (.all([.biometry(.current), .passcode]), [.biometryCurrentSet, .and, .devicePasscode]),
+            (Keychain.Access.Requirement([], applicationPassword: true), .applicationPassword),
+            (Keychain.Access.Requirement([.presence], applicationPassword: true), [.userPresence, .applicationPassword]),
+            (Keychain.Access.Requirement([]), []),
         ]
 
         @Test(arguments: requirements)
@@ -25,6 +28,24 @@
             for accessibility in Keychain.Accessibility.allCases {
                 _ = try Keychain.Access(requirement, accessibility: accessibility).control()
             }
+        }
+
+        #if os(macOS)
+            @Test func `a companion stands alone or beside other factors`() throws {
+                #expect(Keychain.Access.Requirement.companion.flags == .companion)
+                #expect(Keychain.Access.Requirement.any([.companion, .passcode]).flags == [.companion, .or, .devicePasscode])
+                _ = try Keychain.Access(.companion).control()
+                _ = try Keychain.Access(.any([.companion, .biometry(.current), .passcode])).control()
+            }
+        #endif
+
+        @Test func `an authentication joins a write only when given`() {
+            let context = NSObject()
+            let item = Keychain.Item.Guarded(service: "invented", access: Keychain.Access(.presence))
+            let given = item.authenticated(item.query, context) as NSMutableDictionary
+            let none = item.authenticated(item.query, nil) as NSMutableDictionary
+            #expect(given[kSecUseAuthenticationContext as String] as? NSObject === context)
+            #expect(none[kSecUseAuthenticationContext as String] == nil)
         }
 
         @Test func `a write sets the value and the access control and no accessibility`() throws {

@@ -41,6 +41,7 @@ import Testing
         (-6, .biometry),
         (-7, .enrollment),
         (-8, .lockout),
+        (-11, .companion),
         (-1004, .other(-1004)),
     ])
     func `a device that cannot meet a requirement says what it lacks`(code: Int, unavailable: Keychain.Access.Unavailable) {
@@ -50,5 +51,22 @@ import Testing
     @Test func `an access is bound to this unlocked device unless told otherwise`() {
         #expect(Keychain.Access(.presence).accessibility == .unlockedThisDevice)
         #expect(Keychain.Access(.passcode, accessibility: .passcodeThisDevice).accessibility == .passcodeThisDevice)
+    }
+
+    @Test func `one factor is the same requirement however it is combined`() {
+        #expect(Keychain.Access.Requirement.any([.passcode]) == .all([.passcode]))
+        #expect(Keychain.Access.Requirement.any([.passcode]) == .passcode)
+        #expect(Keychain.Access.Requirement.any([.passcode, .presence]) != .all([.passcode, .presence]))
+    }
+
+    @Test func `an application password is its own requirement`() {
+        let plain = Keychain.Access.Requirement([.presence])
+        #expect(!plain.applicationPassword)
+        #expect(Keychain.Access.Requirement([.presence], applicationPassword: true) != plain)
+    }
+
+    @Test func `every factor is listed once`() {
+        #expect(Set(Keychain.Access.Factor.allCases).count == Keychain.Access.Factor.allCases.count)
+        #expect(Keychain.Access.Factor.allCases.count == 5)
     }
 }

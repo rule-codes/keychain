@@ -14,6 +14,14 @@
             return value
         }
 
+        public func write(_ bytes: [UInt8], with authentication: borrowing Keychain.Authentication) throws(Keychain.Error) {
+            try write(bytes, context: authentication.current)
+        }
+
+        public func write(_ value: String, with authentication: borrowing Keychain.Authentication) throws(Keychain.Error) {
+            try write(Array(value.utf8), with: authentication)
+        }
+
         public func bytes(reason: String) throws(Keychain.Error) -> [UInt8]? {
             try bytes(with: Keychain.Authentication(reason: reason, for: .zero))
         }

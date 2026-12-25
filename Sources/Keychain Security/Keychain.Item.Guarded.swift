@@ -33,6 +33,11 @@
             return addition
         }
 
+        package func authenticated(_ dictionary: CFMutableDictionary, _ context: AnyObject?) -> CFMutableDictionary {
+            if let context { Keychain.set(dictionary, kSecUseAuthenticationContext, context) }
+            return dictionary
+        }
+
         public func exists() throws(Keychain.Error) -> Bool {
             let status = SecItemCopyMatching(presence, nil)
             if status == errSecItemNotFound { return false }
@@ -45,8 +50,12 @@
         }
 
         public func write(_ bytes: [UInt8]) throws(Keychain.Error) {
-            var status = SecItemUpdate(query, try change(bytes))
-            if status == errSecItemNotFound { status = SecItemAdd(try addition(bytes), nil) }
+            try write(bytes, context: nil)
+        }
+
+        package func write(_ bytes: [UInt8], context: AnyObject?) throws(Keychain.Error) {
+            var status = SecItemUpdate(authenticated(query, context), try change(bytes))
+            if status == errSecItemNotFound { status = SecItemAdd(authenticated(try addition(bytes), context), nil) }
             guard status == errSecSuccess else { throw .unwritable(status) }
         }
 
