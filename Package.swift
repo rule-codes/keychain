@@ -25,7 +25,10 @@ let package = Package(
     targets: [
         .target(name: "Keychain"),
         .target(name: "Keychain Security", dependencies: [.target(name: "Keychain")]),
-        .target(name: "Keychain Local Authentication", dependencies: [.target(name: "Keychain Security")]),
+        .target(
+            name: "Keychain Local Authentication",
+            dependencies: [.target(name: "Keychain"), .target(name: "Keychain Security")]
+        ),
         .target(
             name: "Keychain Process",
             dependencies: [
