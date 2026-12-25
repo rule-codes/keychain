@@ -69,4 +69,34 @@ import Testing
         #expect(Set(Keychain.Access.Factor.allCases).count == Keychain.Access.Factor.allCases.count)
         #expect(Keychain.Access.Factor.allCases.count == 5)
     }
+
+    @Test func `a companion or biometry requirement is equal only to one of the same factor`() {
+        #expect(Keychain.Access.Requirement.companion == Keychain.Access.Requirement([.companion]))
+        #expect(Keychain.Access.Requirement.biometry(.current) == Keychain.Access.Requirement([.biometry(.current)]))
+        #expect(Keychain.Access.Requirement.biometry(.current) != .biometry(.enrolled))
+        #expect(Keychain.Access.Requirement.companion != .biometry(.current))
+    }
+
+    @Test func `a guarded item keeps what it was given`() {
+        let access = Keychain.Access(.presence)
+        let item = Keychain.Item.Guarded(service: "invented", account: "someone", group: "invented.group", access: access)
+        #expect(item.service == "invented")
+        #expect(item.account == "someone")
+        #expect(item.group == "invented.group")
+        #expect(item.access == access)
+    }
+
+    @Test func `a guarded item has no account and no group unless given`() {
+        let item = Keychain.Item.Guarded(service: "invented", access: Keychain.Access(.passcode))
+        #expect(item.account == nil)
+        #expect(item.group == nil)
+    }
+
+    @Test func `a service keeps its name and scope`() {
+        let scope = Keychain.Scope.protected(group: "invented.group")
+        let service = Keychain.Service(name: "invented", scope: scope)
+        #expect(service.name == "invented")
+        #expect(service.scope == scope)
+        #expect(Keychain.Service(name: "invented").scope == .standard)
+    }
 }
