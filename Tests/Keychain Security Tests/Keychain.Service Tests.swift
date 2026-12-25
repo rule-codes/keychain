@@ -37,8 +37,8 @@
                 let service = Keychain.Service(name: "codes.rule.keychain.tests.accounts")
                 let other = Keychain.Service(name: "\(service.name).other")
                 defer {
-                    try? service.remove()
-                    try? other.remove()
+                    _ = try? service.remove()
+                    _ = try? other.remove()
                 }
                 try service.remove()
                 try other.remove()

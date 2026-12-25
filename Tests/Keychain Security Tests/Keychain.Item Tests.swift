@@ -92,7 +92,7 @@
             @Test func `text and bytes come back from the login keychain`() throws {
                 let item = Keychain.Item(service: "codes.rule.keychain.tests.values", account: "someone")
                 try item.remove()
-                defer { try? item.remove() }
+                defer { _ = try? item.remove() }
                 #expect(try !item.exists())
                 #expect(try item.bytes() == nil)
                 try item.write("first")
@@ -140,7 +140,7 @@
             @Test func `an empty value comes back empty`() throws {
                 let item = Keychain.Item(service: "codes.rule.keychain.tests.empty", account: "someone")
                 try item.remove()
-                defer { try? item.remove() }
+                defer { _ = try? item.remove() }
                 try item.write([])
                 #expect(try item.exists())
                 #expect(try item.bytes() == [])
