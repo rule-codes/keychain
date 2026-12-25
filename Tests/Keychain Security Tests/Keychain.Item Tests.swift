@@ -32,7 +32,7 @@
             let expected = kSecAttrAccessibleAfterFirstUnlock as String
             #expect((item.query as NSMutableDictionary)[kSecAttrAccessible as String] as? String == expected)
             #expect((item.addition([1]) as NSMutableDictionary)[kSecAttrAccessible as String] as? String == expected)
-            #expect((item.change([1]) as NSMutableDictionary)[kSecAttrAccessible as String] == nil)
+            #expect((item.change([1], existing: .replaced) as NSMutableDictionary)[kSecAttrAccessible as String] == nil)
         }
 
         @Test func `a standard query names no scope`() {
@@ -51,7 +51,7 @@
         ])
         func `a write sets the value and the accessibility`(accessibility: Keychain.Accessibility, attribute: String) {
             let item = Keychain.Item(service: "invented", account: "someone", accessibility: accessibility)
-            let change = item.change([0, 255]) as NSMutableDictionary
+            let change = item.change([0, 255], existing: .replaced) as NSMutableDictionary
             let addition = item.addition([0, 255]) as NSMutableDictionary
             #expect(change[kSecAttrAccessible as String] as? String == attribute)
             #expect(change[kSecValueData as String] as? Data == Data([0, 255]))
@@ -62,8 +62,25 @@
         }
 
         @Test func `a write without an accessibility leaves it to the system`() {
-            let change = Keychain.Item(service: "invented").change([1]) as NSMutableDictionary
+            let change = Keychain.Item(service: "invented").change([1], existing: .replaced) as NSMutableDictionary
             #expect(change[kSecAttrAccessible as String] == nil)
+        }
+
+        @Test func `a write that keeps what exists gives the accessibility to a new item only`() {
+            let item = Keychain.Item(service: "invented", account: "someone", accessibility: .firstUnlock)
+            let change = item.change([1], existing: .kept) as NSMutableDictionary
+            #expect(change[kSecAttrAccessible as String] == nil)
+            #expect(change[kSecValueData as String] as? Data == Data([1]))
+            #expect((item.addition([1]) as NSMutableDictionary)[kSecAttrAccessible as String] != nil)
+        }
+
+        @Test func `a search carries the authentication it was given`() {
+            let context = NSObject()
+            let item = Keychain.Item(service: "invented", account: "someone")
+            for dictionary in [item.presence(context: context), item.search(context: context)] {
+                #expect((dictionary as NSMutableDictionary)[kSecUseAuthenticationContext as String] as? NSObject === context)
+            }
+            #expect((item.search(context: nil) as NSMutableDictionary)[kSecUseAuthenticationContext as String] == nil)
         }
 
         @Test func `the reasons are Security's own statuses`() {
@@ -86,6 +103,38 @@
                 #expect(throws: Keychain.Error.unreadable(errSecDecode)) { try item.read() }
                 try item.remove()
                 #expect(try !item.exists())
+            }
+
+            @Test func `a removal says whether there was an item`() throws {
+                let item = Keychain.Item(service: "codes.rule.keychain.tests.removal", account: "someone")
+                try item.remove()
+                defer { _ = try? item.remove() }
+                #expect(try !item.remove())
+                try item.write("first", existing: .kept)
+                try item.write("second", existing: .kept)
+                #expect(try item.read() == "second")
+                #expect(try item.remove())
+                #expect(try !item.remove())
+            }
+
+            @Test func `Security ignores an access group for an item of the login keychain`() throws {
+                let item = Keychain.Item(service: "codes.rule.keychain.tests.group", account: "someone")
+                try item.remove()
+                defer { _ = try? item.remove() }
+                let addition = item.addition(Array("value".utf8)) as NSMutableDictionary
+                addition[kSecAttrAccessGroup as String] = "invented.group"
+                #expect(SecItemAdd(addition, nil) == errSecSuccess)
+                #expect(try item.read() == "value")
+            }
+
+            @Test func `Security gives an item of the login keychain no access control`() throws {
+                let item = Keychain.Item(service: "codes.rule.keychain.tests.control", account: "someone")
+                try item.remove()
+                defer { _ = try? item.remove() }
+                let addition = item.addition(Array("value".utf8)) as NSMutableDictionary
+                addition[kSecAttrAccessControl as String] = try Keychain.Access(.presence).control()
+                #expect(SecItemAdd(addition, nil) == errSecSuccess)
+                #expect(try item.read() == "value")
             }
 
             @Test func `an empty value comes back empty`() throws {

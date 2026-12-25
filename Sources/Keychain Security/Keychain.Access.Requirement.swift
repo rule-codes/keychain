@@ -9,7 +9,11 @@
                 guard let flag = factor.flag else { return nil }
                 flags.insert(flag)
             }
-            if factors.count > 1 { flags.insert(combination == .any ? .or : .and) }
+            if factors.count > 1 {
+                flags.insert(combination == .any ? .or : .and)
+            } else if combination == .all {
+                flags.insert(.and)
+            }
             return flags
         }
     }

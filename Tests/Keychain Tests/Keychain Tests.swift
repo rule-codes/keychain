@@ -65,6 +65,18 @@ import Testing
         #expect(Keychain.Access.Requirement([.presence], applicationPassword: true) != plain)
     }
 
+    @Test func `one factor and an application password combine two ways`() {
+        let any = Keychain.Access.Requirement([.presence], combined: .any, applicationPassword: true)
+        let all = Keychain.Access.Requirement([.presence], combined: .all, applicationPassword: true)
+        #expect(any != all)
+        #expect(all.combination == .all)
+        #expect(Keychain.Access.Requirement([], combined: .all, applicationPassword: true).combination == .any)
+    }
+
+    @Test func `an existing item's accessibility is replaced or kept`() {
+        #expect(Keychain.Accessibility.Existing.allCases == [.replaced, .kept])
+    }
+
     @Test func `every factor is listed once`() {
         #expect(Set(Keychain.Access.Factor.allCases).count == Keychain.Access.Factor.allCases.count)
         #expect(Keychain.Access.Factor.allCases.count == 5)

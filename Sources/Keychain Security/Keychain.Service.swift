@@ -38,10 +38,20 @@
             return (0..<CFArrayGetCount(items)).compactMap { Self.account(items, at: $0) }
         }
 
-        public func remove() throws(Keychain.Error) {
-            var status = errSecSuccess
-            while status == errSecSuccess { status = SecItemDelete(query) }
+        @discardableResult
+        public func remove() throws(Keychain.Error) -> Bool {
+            try remove(context: nil)
+        }
+
+        package func remove(context: AnyObject?) throws(Keychain.Error) -> Bool {
+            var removed = false
+            var status = SecItemDelete(Keychain.authenticated(query, context))
+            while status == errSecSuccess {
+                removed = true
+                status = SecItemDelete(Keychain.authenticated(query, context))
+            }
             guard status == errSecItemNotFound else { throw .unwritable(status) }
+            return removed
         }
 
         private static func account(_ items: CFArray, at index: CFIndex) -> String? {

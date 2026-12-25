@@ -6,7 +6,7 @@ extension Keychain.Access {
 
         public init(_ factors: Set<Factor>, combined combination: Combination = .any, applicationPassword: Bool = false) {
             self.factors = factors
-            self.combination = factors.count < 2 ? .any : combination
+            self.combination = factors.count + (applicationPassword ? 1 : 0) < 2 ? .any : combination
             self.applicationPassword = applicationPassword
         }
     }

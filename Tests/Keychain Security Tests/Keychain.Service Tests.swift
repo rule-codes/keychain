@@ -24,6 +24,15 @@
         }
 
         #if os(macOS)
+            @Test func `a removal of a service says whether there was an item`() throws {
+                let service = Keychain.Service(name: "codes.rule.keychain.tests.removal.service")
+                try service.remove()
+                defer { _ = try? service.remove() }
+                #expect(try !service.remove())
+                try Keychain.Item(service: service.name, account: "anna").write("value")
+                #expect(try service.remove())
+            }
+
             @Test func `a service lists and removes its own accounts only`() throws {
                 let service = Keychain.Service(name: "codes.rule.keychain.tests.accounts")
                 let other = Keychain.Service(name: "\(service.name).other")

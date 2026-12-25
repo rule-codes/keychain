@@ -1,6 +1,7 @@
 #if canImport(Security)
-    import CoreFoundation
-    import Keychain
+    package import CoreFoundation
+    package import Keychain
+    import Security
 
     extension Keychain {
         static func dictionary() -> CFMutableDictionary {
@@ -11,6 +12,11 @@
 
         static func set(_ dictionary: CFMutableDictionary, _ key: CFString, _ value: some AnyObject) {
             unsafe CFDictionarySetValue(dictionary, Unmanaged.passUnretained(key).toOpaque(), Unmanaged.passUnretained(value).toOpaque())
+        }
+
+        package static func authenticated(_ dictionary: CFMutableDictionary, _ context: AnyObject?) -> CFMutableDictionary {
+            if let context { set(dictionary, kSecUseAuthenticationContext, context) }
+            return dictionary
         }
 
         static func string(_ value: String) -> CFString {

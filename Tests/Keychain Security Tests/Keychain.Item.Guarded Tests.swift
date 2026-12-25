@@ -16,6 +16,15 @@
             (.all([.biometry(.current), .passcode]), [.biometryCurrentSet, .and, .devicePasscode]),
             (Keychain.Access.Requirement([], applicationPassword: true), .applicationPassword),
             (Keychain.Access.Requirement([.presence], applicationPassword: true), [.userPresence, .applicationPassword]),
+            (
+                Keychain.Access.Requirement([.presence], combined: .all, applicationPassword: true),
+                [.userPresence, .and, .applicationPassword]
+            ),
+            (
+                Keychain.Access.Requirement([.biometry(.current)], combined: .all, applicationPassword: true),
+                [.biometryCurrentSet, .and, .applicationPassword]
+            ),
+            (Keychain.Access.Requirement([], combined: .all, applicationPassword: true), .applicationPassword),
             (Keychain.Access.Requirement([]), []),
         ]
 
@@ -42,8 +51,8 @@
         @Test func `an authentication joins a write only when given`() {
             let context = NSObject()
             let item = Keychain.Item.Guarded(service: "invented", access: Keychain.Access(.presence))
-            let given = item.authenticated(item.query, context) as NSMutableDictionary
-            let none = item.authenticated(item.query, nil) as NSMutableDictionary
+            let given = Keychain.authenticated(item.query, context) as NSMutableDictionary
+            let none = Keychain.authenticated(item.query, nil) as NSMutableDictionary
             #expect(given[kSecUseAuthenticationContext as String] as? NSObject === context)
             #expect(none[kSecUseAuthenticationContext as String] == nil)
         }

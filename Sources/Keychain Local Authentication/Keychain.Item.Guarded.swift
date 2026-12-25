@@ -1,4 +1,4 @@
-#if os(macOS) || os(iOS) || os(visionOS)
+#if os(macOS) || os(iOS) || os(watchOS) || os(visionOS)
     public import Keychain
     import Keychain_Security
     import LocalAuthentication
@@ -21,13 +21,17 @@
         public func write(_ value: String, with authentication: borrowing Keychain.Authentication) throws(Keychain.Error) {
             try write(Array(value.utf8), with: authentication)
         }
-
-        public func bytes(reason: String) throws(Keychain.Error) -> [UInt8]? {
-            try bytes(with: Keychain.Authentication(reason: reason, for: .zero))
-        }
-
-        public func read(reason: String) throws(Keychain.Error) -> String? {
-            try read(with: Keychain.Authentication(reason: reason, for: .zero))
-        }
     }
+
+    #if !os(watchOS)
+        extension Keychain.Item.Guarded {
+            public func bytes(reason: String) throws(Keychain.Error) -> [UInt8]? {
+                try bytes(with: Keychain.Authentication(reason: reason, for: .zero))
+            }
+
+            public func read(reason: String) throws(Keychain.Error) -> String? {
+                try read(with: Keychain.Authentication(reason: reason, for: .zero))
+            }
+        }
+    #endif
 #endif
