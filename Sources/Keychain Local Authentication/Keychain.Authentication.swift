@@ -5,20 +5,21 @@
     extension Keychain {
         public struct Authentication: ~Copyable {
             private let context: LAContext
-            private let expiry: ContinuousClock.Instant?
+            private let start = ContinuousClock.now
+            private let lifetime: Duration?
             private let isOwned: Bool
 
             #if !os(watchOS)
                 public init(reason: String, for lifetime: Duration? = nil) {
                     self.context = Self.context(reason)
-                    self.expiry = lifetime.map { .now + $0 }
+                    self.lifetime = lifetime
                     self.isOwned = true
                 }
             #endif
 
             public init(context: LAContext) {
                 self.context = context
-                self.expiry = nil
+                self.lifetime = nil
                 self.isOwned = false
             }
 
@@ -31,7 +32,7 @@
     extension Keychain.Authentication {
         package var current: LAContext {
             #if !os(watchOS)
-                if let expiry, ContinuousClock.now >= expiry { return Self.context(reason) }
+                if let lifetime, start.duration(to: .now) >= lifetime { return Self.context(reason) }
             #endif
             return context
         }

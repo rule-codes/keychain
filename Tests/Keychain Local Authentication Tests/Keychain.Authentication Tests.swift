@@ -20,6 +20,11 @@
             #expect(second.localizedReason == "to open the invented box")
         }
 
+        @Test func `the longest lifetime never ends`() {
+            let authentication = Keychain.Authentication(reason: "to open the invented box", for: Duration(attoseconds: .max))
+            #expect(authentication.current === authentication.current)
+        }
+
         @Test func `an authentication without a lifetime lasts and tells each read its own reason`() {
             var authentication = Keychain.Authentication(reason: "to open the invented box")
             let first = authentication.current
